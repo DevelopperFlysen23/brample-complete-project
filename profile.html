@@ -6,7 +6,7 @@
     <title>Profile</title>
     
     <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
+   <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
     <!-- Flowbite -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.2.1/flowbite.min.css" rel="stylesheet" />
     <!-- Lucide Icons -->
@@ -163,6 +163,79 @@
 
     <!-- Flowbite JS -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.2.1/flowbite.min.js"></script>
-    <script src="js/dashboard.js"></script>
+    <script src="js/dashboard.js"></script><script>
+// Charger les statistiques pour le profil
+async function chargerStatsProfil() {
+    try {
+        console.log("📈 Chargement des statistiques profil...");
+        const response = await fetch('http://localhost:3000/api/stats');
+        const stats = await response.json();
+        
+        console.log("✅ Stats reçues:", stats);
+        
+        // Mettre à jour les éléments (adapte les sélecteurs selon ton HTML)
+        const elements = {
+            total: document.getElementById('total-demandes') || 
+                  document.querySelector('[data-stat="total"]') ||
+                  document.querySelector('.total-demandes'),
+            enCours: document.getElementById('demandes-en-cours') || 
+                    document.querySelector('[data-stat="en_cours"]') ||
+                    document.querySelector('.en-cours'),
+            terminees: document.getElementById('demandes-terminees') || 
+                      document.querySelector('[data-stat="terminees"]') ||
+                      document.querySelector('.terminees')
+        };
+        
+        if (elements.total) elements.total.textContent = stats.total || 0;
+        if (elements.enCours) elements.enCours.textContent = stats.enCours || 0;
+        if (elements.terminees) elements.terminees.textContent = stats.terminees || 0;
+        
+    } catch (error) {
+        console.error('Erreur chargement stats:', error);
+    }
+}
+
+// Sauvegarder le profil
+function sauvegarderProfil(event) {
+    event.preventDefault();
+    alert('Profil mis à jour avec succès!');
+    // Ici tu peux ajouter l'appel API pour sauvegarder
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    console.log("👤 Page profil chargée");
+    
+    // Initialiser les icônes
+    if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+    }
+    
+    // Menu mobile
+    const mobileMenuButton = document.getElementById('mobile-menu-button');
+    const sidebar = document.getElementById('sidebar');
+    const sidebarOverlay = document.getElementById('sidebar-overlay');
+    
+    if (mobileMenuButton && sidebar && sidebarOverlay) {
+        mobileMenuButton.addEventListener('click', function() {
+            sidebar.classList.toggle('-translate-x-full');
+            sidebarOverlay.classList.toggle('hidden');
+        });
+        
+        sidebarOverlay.addEventListener('click', function() {
+            sidebar.classList.add('-translate-x-full');
+            sidebarOverlay.classList.add('hidden');
+        });
+    }
+    
+    // Charger les stats
+    chargerStatsProfil();
+    
+    // Gérer le formulaire
+    const form = document.getElementById('form-profil');
+    if (form) {
+        form.addEventListener('submit', sauvegarderProfil);
+    }
+});
+</script>
 </body>
 </html>

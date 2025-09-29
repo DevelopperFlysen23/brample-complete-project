@@ -6,7 +6,7 @@
     <title>nouvelle_demande</title>
     
     <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
     <!-- Flowbite -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.2.1/flowbite.min.css" rel="stylesheet" />
     <!-- Lucide Icons -->
@@ -109,7 +109,6 @@
                         <div class="flex items-center justify-between">
                             <h1 class="text-2xl font-bold text-gray-900">Nouvelle demande</h1>
                             <div id="date-time" class="text-sm text-gray-500"></div>
-
                         </div>
                         <div class="bg-white rounded-lg shadow p-6">
                             <form class="space-y-6">
@@ -162,5 +161,57 @@
     <!-- Flowbite JS -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.2.1/flowbite.min.js"></script>
     <script src="js/dashboard.js"></script>
+
+    <!-- TON CODE JavaScript -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('✅ Page nouvelle_demande chargée');
+        
+        const form = document.querySelector('form');
+        
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            console.log('🔄 Formulaire soumis');
+            
+            const formData = {
+                titre: document.getElementById('title').value,
+                description: document.getElementById('description').value,
+                type_demande: document.getElementById('request-type').value,
+                priorite: document.getElementById('priority').value
+            };
+
+            console.log('📤 Données:', formData);
+            
+            try {
+                // Appel DIRECT à l'API sans brampleAPI
+                const response = await fetch('http://localhost:3000/api/demandes', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const result = await response.json();
+                console.log('📥 Réponse API:', result);
+                
+                if (result.success) {
+                    alert('✅ Demande créée avec succès !\nNuméro: ' + result.demande.numero);
+                    window.location.href = 'index.html';
+                } else {
+                    alert('❌ Erreur: ' + (result.error || 'Création échouée'));
+                }
+            } catch (error) {
+                console.error('💥 Erreur:', error);
+                alert('❌ Erreur de connexion au serveur');
+            }
+        });
+        
+        // Bouton Annuler
+        document.querySelector('button[type="button"]').addEventListener('click', () => {
+            window.location.href = 'index.html';
+        });
+    });
+    </script>
 </body>
 </html>

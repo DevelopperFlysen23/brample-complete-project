@@ -1,100 +1,135 @@
-// Dashboard functionality
-class Dashboard {
-    constructor() {
-        this.currentSection = 'home';
-        this.init();
-    }
+// dashboard.js - Version corrigée avec la vraie API
+console.log("📊 dashboard.js chargé");
 
-    init() {
-        // Initialize Lucide icons
-        lucide.createIcons();
+// ==================== API RÉELLE ====================
 
-        // Setup event listeners
-        this.setupEventListeners();
-
-        // Start date/time updater
-        this.startDateTimeUpdater();
-    }
-
-    setupEventListeners() {
-
-        // Mobile menu toggle
-        const mobileMenuButton = document.getElementById('mobile-menu-button');
-        const overlay = document.getElementById('sidebar-overlay');
-
-        if (mobileMenuButton) {
-            mobileMenuButton.addEventListener('click', () => {
-                this.toggleMobileMenu();
-            });
+async function loadRealData() {
+    console.log('🔄 Chargement des données depuis PostgreSQL...');
+    
+    try {
+        // Tester la connexion à l'API réelle
+        const testResponse = await fetch('http://localhost:3000/api/test');
+        if (!testResponse.ok) {
+            console.log('❌ API non disponible');
+            return;
         }
 
-        if (overlay) {
-            overlay.addEventListener('click', () => {
-                this.closeMobileMenu();
-            });
+        console.log('✅ Backend connecté');
+        
+        // Mettre à jour les stats
+        const statsResponse = await fetch('http://localhost:3000/api/stats');
+        if (statsResponse.ok) {
+            const stats = await statsResponse.json();
+            updateDashboardStats(stats);
         }
-
-        // Close mobile menu on window resize
-        window.addEventListener('resize', () => {
-            if (window.innerWidth >= 1024) {
-                this.closeMobileMenu();
-            }
-        });
-    }
-
-    toggleMobileMenu() {
-        const sidebar = document.getElementById('sidebar');
-        const overlay = document.getElementById('sidebar-overlay');
-
-        sidebar.classList.toggle('-translate-x-full');
-        overlay.classList.toggle('hidden');
-    }
-
-    closeMobileMenu() {
-        const sidebar = document.getElementById('sidebar');
-        const overlay = document.getElementById('sidebar-overlay');
-
-        sidebar.classList.add('-translate-x-full');
-        overlay.classList.add('hidden');
-    }
-
-    setActiveNavItem(activeItem) {
-        // Remove active class from all items
-        document.querySelectorAll('.sidebar-item').forEach(item => {
-            item.classList.remove('active');
-        });
-
-        // Add active class to clicked item
-        activeItem.classList.add('active');
-    }
-
-    // ✅ New method: updates the date and time everywhere
-    startDateTimeUpdater() {
-        const dateTimeEl = document.getElementById("date-time");
-
-        if (!dateTimeEl) return; // safety check
-
-        const update = () => {
-            dateTimeEl.textContent =
-                new Date().toLocaleDateString('fr-FR', { 
-                    weekday: 'long', 
-                    year: 'numeric', 
-                    month: 'long', 
-                    day: 'numeric' 
-                }) + " " +
-                new Date().toLocaleTimeString('fr-FR', {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                    second: '2-digit'
-                });
-        };
-
-        update();               // run once immediately
-        setInterval(update, 1000); // update every second
+        
+        // Mettre à jour l'activité
+        const demandesResponse = await fetch('http://localhost:3000/api/demandes');
+        if (demandesResponse.ok) {
+            const demandes = await demandesResponse.json();
+            updateRecentActivity(demandes);
+        }
+        
+    } catch (error) {
+        console.log('❌ Erreur de connexion:', error);
     }
 }
 
-// Initialize dashboard when DOM is loaded
+function updateDashboardStats(stats) {
+    try {
+        // Essayer différents sélecteurs possibles
+        const totalElement = document.getElementById('total-demandes') || 
+                           document.querySelector('[data-stat="total"]') ||
+                           document.querySelector('.total-demandes');
+        
+        const enCoursElement = document.getElementById('en-cours') || 
+                             document.querySelector('[data-stat="en_cours"]') ||
+                             document.querySelector('.en-cours');
+        
+        const termineesElement = document.getElementById('terminees') || 
+                               document.querySelector('[data-stat="terminees"]') ||
+                               document.querySelector('.terminees');
+        
+        if (totalElement) totalElement.textContent = stats.total || 0;
+        if (enCoursElement) enCoursElement.textContent = stats.enCours || 0;
+        if (termineesElement) termineesElement.textContent = stats.terminees || 0;
+        
+    } catch (error) {
+        console.log('Éléments stats non trouvés sur cette page');
+    }
+}
+
+function updateRecentActivity(demandes) {
+    // Chercher différents conteneurs possibles
+    const containers = [
+        document.querySelector('.divide-y.divide-gray-200'),
+        document.querySelector('[data-activity="recent"]'),
+        document.getElementById('recent-activity')
+    ];
+    
+    const container = containers.find(el => el !== null);
+    if (!container) return;
+    
+    let html = '';
+    demandes.slice(0, 2).forEach(demande => {
+        html += `
+            <div class="px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center">
+                    <div class="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center">
+                        <span class="text-white text-sm">!</span>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm font-medium text-gray-900">${demande.numero}</p>
+                        <p class="text-sm text-gray-500">${demande.titre}</p>
+                    </div>
+                </div>
+                <span class="text-sm text-gray-500">${new Date(demande.created_at).toLocaleDateString('fr-FR')}</span>
+            </div>
+        `;
+    });
+    
+    container.innerHTML = html;
+}
+
+// Gestion du menu mobile
+function setupMobileMenu() {
+    const mobileMenuButton = document.getElementById('mobile-menu-button');
+    const sidebar = document.getElementById('sidebar');
+    const sidebarOverlay = document.getElementById('sidebar-overlay');
+
+    if (mobileMenuButton && sidebar && sidebarOverlay) {
+        mobileMenuButton.addEventListener('click', function() {
+            sidebar.classList.toggle('-translate-x-full');
+            sidebarOverlay.classList.toggle('hidden');
+        });
+
+        sidebarOverlay.addEventListener('click', function() {
+            sidebar.classList.add('-translate-x-full');
+            sidebarOverlay.classList.add('hidden');
+        });
+    }
+}
+
+// Initialisation
 document.addEventListener('DOMContentLoaded', function() {
-    new Dashboard();
+    console.log("🚀 Dashboard initialisé");
+    
+    // Configurer le menu mobile
+    setupMobileMenu();
+    
+    // Charger les données réelles
+    loadRealData();
+    
+    // Recharger toutes les 30 secondes
+    setInterval(loadRealData, 30000);
 });
+
+// Fonction utilitaire pour formater les dates
+function formaterDate(dateString) {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('fr-FR', {
+        day: '2-digit',
+        month: '2-digit', 
+        year: 'numeric'
+    });
+}

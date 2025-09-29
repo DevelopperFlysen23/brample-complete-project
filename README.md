@@ -21,3 +21,28 @@ This project is built with:
 - Mobile-friendly sidebar navigation  
 - Multiple dashboard sections (Home, New Request, Ongoing Requests, History, Profile, Subscription)
 - Clean and modern interface with custom green branding
+# 🚀 Brample - Request Management
+
+Complete support request management application with modern interface.
+
+## 📋 Features
+
+- ✅ Dashboard of ongoing requests
+- ✅ Creation of new requests
+- ✅ Complete history
+- ✅ User profile with statistics
+- ✅ Responsive interface with sidebar
+
+## 🛠️ Local Installation
+
+### Prerequisites
+- Node.js
+- PostgreSQL
+
+### 1. Database
+```bash
+# Create the database
+createdb brample_db
+
+# Import the structure (if available)
+psql -U postgres -d brample_db -f database/brample_database.sql
